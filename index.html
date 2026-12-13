@@ -1,72 +1,71 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="sw" class="bg-gray-200">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Commerce App UI</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <title>SipiMall - E-Commerce App</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f9fafb; }
-        .swiper-pagination-bullet-active { background: #ef4444 !important; width: 20px; border-radius: 5px; }
         html {
-    scroll-behavior: smooth;
-    /* Inazuia bounce effect kwenye simu (iOS/Android) */
-    overscroll-behavior-y: none; 
-  }
+            scroll-behavior: smooth;
+            overscroll-behavior-y: none;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
 
-  body {
-    font-family: 'Inter', sans-serif;
-    /* Hakikisha body haijafungwa urefu (height), ruhusu iwe ndefu */
-    height: auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch; /* Laini kwa iPhones */
-  }
+        body {
+            font-family: 'Inter', sans-serif;
+            height: auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-  /* Inaficha scrollbar kistaarabu */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  /* Inazuia screen isicheze kushoto na kulia */
-    html, body {
-        max-width: 100%;
-        overflow-x: hidden;
-        position: relative;
-    }
-    
-    /* Inafanya scroll iwe laini (smooth) */
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-    .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-        scroll-behavior: smooth;
-    }
+        .swiper-pagination-bullet-active { 
+            background: #ef4444 !important; 
+            width: 20px; 
+            border-radius: 5px; 
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
     </style>
-<!-- HEADER MPYA (Sleek, Clean & Creative) -->
-     <!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2053674401981503');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2053674401981503&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2053674401981503');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2053674401981503&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+</head>
+
+<body class="bg-gray-200 min-h-screen flex justify-center">
+
+    <!-- KASHA LA UKUBWA WA SIMU (MOBILE FRAME) -->
+    <div class="w-full max-w-[430px] bg-gray-50 min-h-screen relative pb-32 shadow-2xl overflow-x-hidden">
 <header class="bg-gradient-to-r from-[#ff4d4d] to-[#e63939] text-white px-5 pt-6 pb-12 rounded-b-[35px] shadow-lg relative">
     <!-- Top Bar: Greeting / Location & Notification -->
     <div class="flex justify-between items-center mb-5">
@@ -337,13 +336,13 @@ src="https://www.facebook.com/tr?id=2053674401981503&ev=PageView&noscript=1"
 </style>
 
 <script type="module">
-  // 1. Ingiza Huduma tunazohitaji (App, Analytics, Auth, na Firestore)
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+ // 1. Ingiza Huduma tunazohitaji (Tumeongeza getApps na getApp)
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-  import {doc, updateDoc, increment, getFirestore, collection, addDoc, getDocs, query, orderBy, limit, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { doc, updateDoc, increment, getFirestore, collection, addDoc, getDocs, query, orderBy, limit, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-  // 2. Config yako (Iliyoboreshwa kidogo)
+  // 2. Config yako
   const firebaseConfig = {
     apiKey: "AIzaSyBQvOgelGwlcKGaQe7XtaMeiWWZuqtyR40",
     authDomain: "sipimall.firebaseapp.com",
@@ -354,20 +353,28 @@ src="https://www.facebook.com/tr?id=2053674401981503&ev=PageView&noscript=1"
     measurementId: "G-QGHGDN9C09"
   };
 
-  // 3. Initialize Firebase Services
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  // 3. Initialize Firebase Services (Kwa Usalama)
+  const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
   const db = getFirestore(app);
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
+
+  // Analytics iwekwe ndani ya try/catch ili ikizuiwa na browser isisimamishe site nzima
+  let analytics = null;
+  try {
+    analytics = getAnalytics(app);
+  } catch (e) {
+    console.warn("Analytics imezuiwa na browser, site inaendelea kufanya kazi.");
+  }
+
   let popularSwiperInstance = null;
  
-const searchInput = document.getElementById('search-input');
-const searchDropdown = document.getElementById('search-results-dropdown');
-const clearSearchBtn = document.getElementById('clear-search');
+  const searchInput = document.getElementById('search-input');
+  const searchDropdown = document.getElementById('search-results-dropdown');
+  const clearSearchBtn = document.getElementById('clear-search');
 
-let allProductsCache = [];
-let allShopsCache = [];
+  let allProductsCache = [];
+  let allShopsCache = [];
 
 // Dictionary ya kutafsiri maneno ya utafutaji kwenda kwenye Kategoria Zako 4
 const categoryMap = {
@@ -658,13 +665,13 @@ onAuthStateChanged(auth, (user) => {
 // Iite function ili ianze kazi
 loadCategories();
 
-// Template ya Kadi ya Bidhaa (UI Card)
+// Template ya Kadi ya Bidhaa (Reel / Portrait Size)
 function createProductCard(p) {
-    const imgUrl = p.imageUrl || p.image || (p.images && p.images[0]) || 'https://via.placeholder.com/150';
+    const imgUrl = p.imageUrl || p.image || (p.images && p.images[0]) || 'https://via.placeholder.com/300x400';
     return `
-        <div onclick="window.location.href='product-detail.html?id=${p.id}'" class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-transform">
-            <div class="h-32 w-full rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="${imgUrl}" class="w-full h-full object-cover" alt="${p.name || 'Bidhaa'}">
+        <div onclick="window.location.href='product-detail.html?id=${p.id}'" class="bg-white p-2.5 rounded-2xl shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-transform flex flex-col">
+            <div class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-gray-50 mb-2">
+                <img src="${imgUrl}" class="w-full h-full object-cover object-top" alt="${p.name || 'Bidhaa'}">
             </div>
             <h4 class="font-bold text-xs text-gray-800 truncate">${p.name || 'Bidhaa'}</h4>
             <div class="flex items-center justify-between mt-1">
@@ -805,8 +812,17 @@ window.trackClickAndNavigate = async function(productId) {
     }
 };
 
-// Run On Load
-document.addEventListener('DOMContentLoaded', loadPopularProducts);
+// Run On Load (Iliyorekebishwa kuita Search na Popular Products mara moja)
+function startSipiMall() {
+    if (typeof initSearchData === 'function') initSearchData();
+    if (typeof loadPopularProducts === 'function') loadPopularProducts();
+    if (typeof loadHomePageSections === 'function') loadHomePageSections();
+}
+  if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startSipiMall);
+  } else {
+      startSipiMall();
+  }
 
 </script>
 
