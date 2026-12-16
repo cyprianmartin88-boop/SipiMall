@@ -357,7 +357,6 @@
         animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 </style>
-
 <script type="module">
  // 1. Ingiza Huduma tunazohitaji (Tumeongeza getApps na getApp)
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -566,13 +565,17 @@ document.addEventListener('DOMContentLoaded', initSearchData);
 }
 
 // Mfano wa kuitumia kwenye Button za WhatsApp / Chat / Call
-document.getElementById('whatsapp-btn')?.addEventListener('click', () => trackProductLead(pid));
-document.getElementById('call-btn')?.addEventListener('click', () => trackProductLead(pid));
+document.getElementById('whatsapp-btn')?.addEventListener('click', () => {
+    if (typeof pid !== 'undefined') trackProductLead(pid);
+});
+document.getElementById('call-btn')?.addEventListener('click', () => {
+    if (typeof pid !== 'undefined') trackProductLead(pid);
+});
 
 // Kwenye startLiveChat
 const originalStartLiveChat = window.startLiveChat;
 window.startLiveChat = async () => {
-    trackProductLead(pid); // Inasajili bonyezo
+    if (typeof pid !== 'undefined') trackProductLead(pid); // Inasajili bonyezo
     if (originalStartLiveChat) await originalStartLiveChat();
 };
 
@@ -603,29 +606,32 @@ window.startLiveChat = async () => {
       console.log("Hakuna mtumiaji aliyelog-in");
     }
   });
+
   // Function ya kufunga sticker
-window.closeSticker = () => {
-    const sticker = document.getElementById('welcome-sticker');
-    sticker.style.transform = "scale(0)";
-    sticker.style.opacity = "0";
-    setTimeout(() => sticker.classList.add('hidden'), 300);
-};
+  window.closeSticker = () => {
+      const sticker = document.getElementById('welcome-sticker');
+      if (!sticker) return;
+      sticker.style.transform = "scale(0)";
+      sticker.style.opacity = "0";
+      setTimeout(() => sticker.classList.add('hidden'), 300);
+  };
 
-// Kwenye ile onAuthStateChanged yako, ongeza hii:
-onAuthStateChanged(auth, (user) => {
-    const sticker = document.getElementById('welcome-sticker');
-    
-    if (user) {
-        // Mtumiaji akishaingia, sticker itokee baada ya sekunde 1.5
-        setTimeout(() => {
-            sticker.classList.remove('hidden');
-        }, 1500);
+  // Kwenye ile onAuthStateChanged yako, ongeza hii:
+  onAuthStateChanged(auth, (user) => {
+      const sticker = document.getElementById('welcome-sticker');
+      if (!sticker) return;
+      
+      if (user) {
+          // Mtumiaji akishaingia, sticker itokee baada ya sekunde 1.5
+          setTimeout(() => {
+              sticker.classList.remove('hidden');
+          }, 1500);
 
-        // (Kodi zako zingine za profile-card hapa...)
-    } else {
-        sticker.classList.add('hidden');
-    }
-});
+          // (Kodi zako zingine za profile-card hapa...)
+      } else {
+          sticker.classList.add('hidden');
+      }
+  });
 
   // Function ya Log Out
   window.logout = () => {
@@ -655,6 +661,7 @@ onAuthStateChanged(auth, (user) => {
 
   async function loadCategories() {
     const container = document.getElementById('categories-container');
+    if (!container) return;
     
     try {
         // 1. Vuta data kutoka collection ya "categories"
@@ -665,14 +672,16 @@ onAuthStateChanged(auth, (user) => {
 
         querySnapshot.forEach((doc) => {
             const data = doc.data();
+            const catName = data.name || data.title || 'Kategoria';
+            const catImg = data.image || data.imageUrl || 'https://via.placeholder.com/80';
             
             // 2. Tengeneza muundo wa HTML kwa kila kategoria
             const categoryHTML = `
-                <div class="flex flex-col items-center flex-1 min-w-[70px] cursor-pointer" onclick="window.location.href='bidhaa.html?cat=${data.name}'">
+                <div class="flex flex-col items-center flex-1 min-w-[70px] cursor-pointer" onclick="window.location.href='bidhaa.html?cat=${encodeURIComponent(catName)}'">
                     <div class="w-16 h-16 rounded-full shadow-lg border-2 border-white overflow-hidden mb-2 active:scale-90 transition-transform">
-                        <img src="${data.image}" class="w-full h-full object-cover" alt="${data.name}">
+                        <img src="${catImg}" class="w-full h-full object-cover" alt="${catName}">
                     </div>
-                    <span class="text-[11px] font-bold text-gray-700 capitalize">${data.name}</span>
+                    <span class="text-[11px] font-bold text-gray-700 capitalize">${catName}</span>
                 </div>
             `;
             
@@ -685,18 +694,16 @@ onAuthStateChanged(auth, (user) => {
     }
 }
 
-// Iite function ili ianze kazi
-loadCategories();
-
 // Template ya Kadi ya Bidhaa (Reel / Portrait Size)
 function createProductCard(p) {
+    const pName = p.name || p.title || 'Bidhaa';
     const imgUrl = p.imageUrl || p.image || (p.images && p.images[0]) || 'https://via.placeholder.com/300x400';
     return `
         <div onclick="window.location.href='product-detail.html?id=${p.id}'" class="bg-white p-2.5 rounded-2xl shadow-sm border border-gray-100 cursor-pointer active:scale-95 transition-transform flex flex-col">
             <div class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-gray-50 mb-2">
-                <img src="${imgUrl}" class="w-full h-full object-cover object-top" alt="${p.name || 'Bidhaa'}">
+                <img src="${imgUrl}" class="w-full h-full object-cover object-top" alt="${pName}">
             </div>
-            <h4 class="font-bold text-xs text-gray-800 truncate">${p.name || 'Bidhaa'}</h4>
+            <h4 class="font-bold text-xs text-gray-800 truncate">${pName}</h4>
             <div class="flex items-center justify-between mt-1">
                 <span class="text-[#ff4d4d] font-extrabold text-sm">Tsh ${Number(p.price || 0).toLocaleString()}</span>
                 ${p.oldPrice ? `<span class="text-[10px] text-gray-400 line-through">Tsh ${Number(p.oldPrice).toLocaleString()}</span>` : ''}
@@ -704,45 +711,45 @@ function createProductCard(p) {
         </div>
     `;
 }
-    // Pakia na Ugawanye Bidhaa
-    async function loadHomePageSections() {
-        try {
-            const q = query(collection(db, "products"), limit(30)); // Chukua bidhaa mpaka 30
-            const snapshot = await getDocs(q);
 
-            let allProducts = [];
-            snapshot.forEach(doc => {
-                allProducts.push({ id: doc.id, ...doc.data() });
-            });
+// Pakia na Ugawanye Bidhaa
+async function loadHomePageSections() {
+    const hotEl = document.getElementById('hot-sales-container');
+    const recentEl = document.getElementById('recent-products-container');
 
-            if (allProducts.length === 0) return;
+    try {
+        const q = query(collection(db, "products"), limit(20));
+        const snapshot = await getDocs(q);
 
-            // 1. RECENT PRODUCTS (Zilizowekwa Hivi Karibuni)
-            const recentProducts = [...allProducts].reverse().slice(0, 8);
-            renderSection('recent-products-container', recentProducts);
+        const allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        console.log("Home products loaded:", allProducts.length);
 
-            // 2. MOST LIKED (Inachukua bidhaa randomly kwa sasa)
-            const likedProducts = shuffleArray([...allProducts]).slice(0, 8);
-            renderSection('most-liked-container', likedProducts);
-
-            // 3. HOT SALES (Inachukua bidhaa zingine zilizochanganywa)
-            const hotSalesProducts = shuffleArray([...allProducts]).slice(0, 8);
-            renderSection('hot-sales-container', hotSalesProducts);
-
-        } catch (error) {
-            console.error("Kosa la kupakia sehemu za home page:", error);
+        if (allProducts.length === 0) {
+            if (hotEl) hotEl.innerHTML = '<p class="col-span-2 text-xs text-gray-400">Hakuna bidhaa.</p>';
+            if (recentEl) recentEl.innerHTML = '<p class="col-span-2 text-xs text-gray-400">Hakuna bidhaa.</p>';
+            return;
         }
+
+        const recentProducts = [...allProducts].reverse().slice(0, 8);
+        const hotSalesProducts = shuffleArray([...allProducts]).slice(0, 8);
+
+        renderSection('recent-products-container', recentProducts);
+        renderSection('hot-sales-container', hotSalesProducts);
+    } catch (error) {
+        console.error("Kosa la kupakia sehemu za home page:", error);
+        if (hotEl) hotEl.innerHTML = '<p class="col-span-2 text-xs text-red-400">Imeshindwa kupakia bidhaa.</p>';
     }
+}
 
-    function renderSection(containerId, products) {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        container.innerHTML = products.map(p => createProductCard(p)).join('');
-    }
+function renderSection(containerId, products) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = products.map(p => createProductCard(p)).join('');
+}
 
-    document.addEventListener('DOMContentLoaded', loadHomePageSections);
+document.addEventListener('DOMContentLoaded', loadHomePageSections);
 
-    // 1. Function ya kupakia bidhaa 10 zenye clicks nyingi
+// 1. Function ya kupakia bidhaa 10 zenye clicks nyingi
 async function loadPopularProducts() {
     const wrapper = document.getElementById('popular-swiper-wrapper');
     if (!wrapper) return;
@@ -835,47 +842,35 @@ window.trackClickAndNavigate = async function(productId) {
     }
 };
 
-// Run On Load (Iliyorekebishwa kuita Search na Popular Products mara moja)
+// Run On Load (Iliyorekebishwa kuita Search, Categories, Popular Products na Home Page Sections)
 function startSipiMall() {
     if (typeof initSearchData === 'function') initSearchData();
+    if (typeof loadCategories === 'function') loadCategories();
     if (typeof loadPopularProducts === 'function') loadPopularProducts();
     if (typeof loadHomePageSections === 'function') loadHomePageSections();
 }
-  if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", startSipiMall);
-  } else {
-      startSipiMall();
-  }
 
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startSipiMall);
+} else {
+    startSipiMall();
+}
 </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script>
-        var swiper = new Swiper(".mySwiper", {
-            loop: true,
-            autoplay: {
-                delay: 3500,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: ".swiper-pagination",
-                clickable: true,
-            },
-        });
-    </script>
-    <script>
-
-
-        var popularSwiper = new Swiper(".popularSwiper", {
-            slidesPerView: 2.2, // Inaonyesha kadi mbili na nusu kidogo kutoa ishara ya ku-scroll
-            spaceBetween: 15,
-            autoplay: {
-                delay: 3000,
-                disableOnInteraction: false,
-            },
-            loop: true,
-        });
-    </script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    var swiper = new Swiper(".mySwiper", {
+        loop: true,
+        autoplay: {
+            delay: 3500,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: ".swiper-pagination",
+            clickable: true,
+        },
+    });
+</script>
 
 </body>
 </html>
